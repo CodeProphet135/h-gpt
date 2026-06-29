@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.chainlit/
+.files/
+uv.lock
+.logfire/
+# Claude Code local settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+.DS_Store

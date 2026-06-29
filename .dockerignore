@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+.chainlit
+.files
+.logfire
+uv.lock

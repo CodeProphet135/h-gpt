@@ -1,0 +1,12 @@
+services:
+  agent:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    # Live-reload the source while learning (optional; remove for a clean image run).
+    volumes:
+      - ./agent:/app/agent
+      - ./prompts:/app/prompts
+      - ./app.py:/app/app.py

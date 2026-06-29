@@ -1,0 +1,24 @@
+# A tiny eval set. Each case checks two things:
+#   expect_tools:    which tools SHOULD be called (order-independent, subset match)
+#   expect_keywords: substrings that should appear in the final answer (case-insensitive)
+# Leave a field as [] to skip that check.
+
+- name: weather_simple
+  input: "What's the weather like in Tokyo right now?"
+  expect_tools: ["get_weather"]
+  expect_keywords: ["tokyo"]
+
+- name: web_search_news
+  input: "Search the web and tell me who won the most recent FIFA World Cup."
+  expect_tools: ["web_search"]
+  expect_keywords: []
+
+- name: no_tool_smalltalk
+  input: "Hi! In one sentence, what can you help me with?"
+  expect_tools: []
+  expect_keywords: ["weather"]
+
+- name: weather_other_city
+  input: "Is it cold in Oslo today?"
+  expect_tools: ["get_weather"]
+  expect_keywords: ["oslo"]
