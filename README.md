@@ -96,16 +96,27 @@ app.py  (Chainlit UI)
 ## Setup
 
 ### Prerequisites
-- [uv](https://github.com/astral-sh/uv) (installs Python 3.12 automatically)
-- Docker + Docker Compose (optional, for containerized runs)
+- Docker + Docker Compose
 
 ### Install
+
+**Quickest path** — `install.sh` prompts for your API keys, writes `.env`, then
+builds and starts the same Docker container described below:
 
 ```bash
 git clone https://github.com/<your-username>/h-gpt.git
 cd h-gpt
-cp .env.example .env   # fill in the values described below
-uv sync                # creates .venv and installs all dependencies
+./install.sh
+```
+
+**Manual path** — the explicit version of what the script above automates:
+
+```bash
+git clone https://github.com/<your-username>/h-gpt.git
+cd h-gpt
+cp .env.example .env   # Fill in the values described in the "Environment Variables" section below
+docker compose up --build
+# → open http://localhost:8000  (-w is enabled, so edits to agent/, prompts/, app.py auto-reload)
 ```
 
 ### Environment Variables
@@ -123,38 +134,16 @@ uv sync                # creates .venv and installs all dependencies
 
 ---
 
-## Running Locally
-
-### Chat UI
-
-```bash
-uv run chainlit run app.py -w   # -w = auto-reload on file changes
-# → open http://localhost:8000
-```
-
-### Evals
-
-```bash
-uv run python -m evals.run_evals
-```
-
-### Docker (fully containerized)
-
-```bash
-docker compose up --build
-# → open http://localhost:8000  (.env is loaded automatically)
-```
-
----
-
 ## Observability
 
 Spans are printed to your terminal by default (model, token counts, latency, tool
 calls). To also route them to a hosted dashboard:
 
-1. Run `uv run logfire auth` **or** grab a write token from the Logfire dashboard.
+1. Create a project at [logfire.pydantic.dev](https://logfire.pydantic.dev) and grab
+   a write token from **Project Settings → Write tokens**.
 2. Set `LOGFIRE_TOKEN` in your `.env`.
-3. Restart the app — traces will flow to your project dashboard automatically.
+3. Restart the app (`docker compose up --build`) — traces will flow to your
+   project dashboard automatically.
 
 The production deployment ships real traces to a Logfire project dashboard —
 private to the project (Logfire requires login + org membership to view a
@@ -184,8 +173,12 @@ To update the prompt:
 ## Running the Evals
 
 ```bash
-uv run python -m evals.run_evals
+docker compose run --rm evals
 ```
+
+Runs the same image as the app, but executes `evals/run_evals.py` once and exits
+instead of serving the chat UI — so this needs nothing beyond the Docker setup
+above (no host Python/`uv` required).
 
 The eval runner is intentionally dependency-free. It asserts that the agent selects the
 **correct tool** given a test prompt — a more meaningful signal than fuzzy output

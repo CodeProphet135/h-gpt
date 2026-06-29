@@ -5,8 +5,23 @@ services:
       - "8000:8000"
     env_file:
       - .env
-    # Live-reload the source while learning (optional; remove for a clean image run).
+    # Bind-mount source so edits on the host reach the container, and pass -w so
+    # Chainlit actually watches and reloads on them. The production Dockerfile CMD
+    # deliberately omits -w (Railway shouldn't auto-reload) — this override is local-only.
     volumes:
       - ./agent:/app/agent
       - ./prompts:/app/prompts
       - ./app.py:/app/app.py
+    command: uv run chainlit run app.py --host 0.0.0.0 --port 8000 -h -w
+
+  evals:
+    # Same image as `agent`, but runs the eval suite once and exits instead of
+    # serving the chat UI. Invoke with: docker compose run --rm evals
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./agent:/app/agent
+      - ./evals:/app/evals
+      - ./prompts:/app/prompts
+    command: uv run python -m evals.run_evals
